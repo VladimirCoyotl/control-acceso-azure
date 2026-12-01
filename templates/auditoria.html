@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block contenido %}
+<h1>Centro de auditoría</h1><p>Supervisión de eventos de seguridad · fechas UTC</p>
+<a class="btn-nuevo" href="{{ url_for('auditoria_eventos') }}">Consultar historial</a>
+<div class="audit-grid"><section><h2>{{ total }}</h2>Eventos totales</section><section><h2 class="estado-activo">{{ resultados.get('PERMITIDO',0) }}</h2>Permitidos</section><section><h2 class="estado-inactivo">{{ resultados.get('DENEGADO',0) }}</h2>Denegados</section><section><h2>{{ modulos.get('administracion',0) }}</h2>Administración</section></div>
+<section><h2>Eventos por módulo</h2>{% for nombre,n in modulos.items() %}<p>{{ nombre }} · {{ n }} <progress value="{{ n }}" max="{{ total or 1 }}"></progress></p>{% endfor %}</section>
+<section><h2>Actividad diaria (UTC)</h2>{% for dia,n in (dias.items()|sort|reverse|list)[:14] %}<p>{{ dia }} · {{ n }} <progress value="{{ n }}" max="{{ total or 1 }}"></progress></p>{% endfor %}</section>
+{% endblock %}

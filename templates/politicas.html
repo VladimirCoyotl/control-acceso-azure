@@ -1,0 +1,8 @@
+{# Vista politicas: los datos y permisos provienen de Flask; HTML no sustituye la autorización del servidor. #}
+{% extends 'base.html' %}
+{% block contenido %}
+<h1>Políticas de autorización</h1>
+<p>Denegación por defecto. Identidad y recurso activos. Condiciones globales: {{ globales | join(', ') }}.</p>
+<table><tr><th>Regla</th><th>Recurso</th><th>Operación</th><th>Roles</th><th>Permiso</th><th>ABAC específico</th><th>ReBAC</th></tr>
+{% for clave, r in reglas.items() %}<tr><td>{{ r.id }}</td><td>{{ clave[0] }}</td><td>{{ clave[1] }}</td><td>{{ r.roles | join(', ') }}</td><td>{{ r.permiso }}</td><td>{{ r.get('condiciones', []) | join(', ') or '—' }}</td><td>{{ r.get('relaciones', []) | join(', ') or '—' }}</td></tr>{% endfor %}</table>
+{% endblock %}

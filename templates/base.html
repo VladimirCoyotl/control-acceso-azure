@@ -1,0 +1,82 @@
+{# Vista base: los datos y permisos provienen de Flask; HTML no sustituye la autorización del servidor. #}
+<!-- Define el tipo de documento como HTML5 -->
+<!DOCTYPE html>
+<!-- Etiqueta raíz del documento, configurada en idioma español -->
+<html lang="es">
+
+<!-- Cabecera del documento: contiene metadatos, enlaces a estilos y el título de la pestaña -->
+<head>
+    <!-- Establece la codificación de caracteres UTF-8 (permite tildes, la ñ y caracteres especiales) -->
+    <meta charset="UTF-8">
+    <!-- Configura la vista para que el diseño sea adaptable (responsive) en dispositivos móviles -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Bloque de Jinja2 para el título de la página; si una plantilla hija no lo define, usará "Control de Acceso" por defecto -->
+    <title>{% block titulo %}Control de Acceso{% endblock %}</title>
+
+    <!-- Enlaza la hoja de estilos CSS usando la función url_for() de Flask para apuntar a la carpeta 'static' -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<!-- Cuerpo del documento: contiene todo el contenido visible para el usuario -->
+<body>
+
+    <!-- Encabezado principal de la página -->
+    <header>
+        <!-- Barra de navegación principal -->
+        <nav aria-label="Navegación principal">
+            <!-- Título o logotipo de la aplicación dentro de la barra de navegación -->
+            <h2>CAS <small>Control de acceso</small></h2>
+
+            <!-- Lista desordenada con los enlaces de navegación del sistema -->
+            <ul>
+                <!-- Enlace dinámico hacia la vista 'inicio' -->
+                <li><a href="{{ url_for('inicio') }}">Inicio</a></li>
+                
+                <!-- Condicional de Jinja2: muestra el enlace a 'Usuarios' solo si hay una sesión activa y el rol tiene el permiso correspondiente -->
+                {% if usuario_actual and tiene_permiso(usuario_actual.rol, "consultar_usuarios") %}
+                    <li><a href="{{ url_for('usuarios') }}">Usuarios</a></li>
+                {% endif %}
+                
+                <!-- Enlace hacia permisos -->
+                <li><a href="{{ url_for('permisos') }}">Permisos</a></li>
+
+                <!-- Enlace hacia recursos -->
+                {% if usuario_actual %}
+                    <li><a href="{{ url_for('recursos') }}">Recursos</a></li>
+                {% endif %}
+                
+                {% if usuario_actual %}<li><a href="{{ url_for('politicas') }}">Políticas</a></li>{% endif %}
+                {% if usuario_actual %}<li><a href="{{ url_for('solicitudes') }}">Solicitudes</a></li>{% if usuario_actual.rol == "Administrador" %}<li><a href="{{ url_for('relaciones') }}">Relaciones</a></li>{% endif %}{% endif %}
+                {% if usuario_actual %}<li><a href="{{ url_for('seguridad') }}">Seguridad</a></li>{% endif %}
+                {% if usuario_actual and tiene_permiso(usuario_actual.rol,'consultar_auditoria') %}<li><a href="{{ url_for('auditoria_panel') }}">Auditoría</a></li>{% endif %}
+                {% if usuario_actual %}<li><a href="{{ url_for('red_panel') }}">Red</a></li>{% endif %}
+                {% if usuario_actual %}<li><a href="{{ url_for('dispositivos') }}">Dispositivos</a></li>{% endif %}
+            </ul>
+
+            <!-- Verifica si existe un usuario autenticado en el contexto actual -->
+            {% if usuario_actual %}
+                <!-- Muestra el nombre y el rol del usuario que inició sesión -->
+                <div class="perfil"><strong>{{ usuario_actual.nombre }}</strong><span>{{ usuario_actual.rol }} · {{ usuario_actual.departamento }}</span><span>Horario: {{ usuario_actual.horario_inicio }}–{{ usuario_actual.horario_fin }}</span></div>
+                
+                <!-- Formulario para cerrar sesión mediante una petición POST segura -->
+                <form action="{{ url_for('logout') }}" method="POST">
+                    <!-- Token oculto de seguridad para prevenir ataques CSRF (Cross-Site Request Forgery) -->
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <!-- Botón que envía el formulario para finalizar la sesión -->
+                    <button type="submit">Cerrar sesión</button>
+                </form>
+            {% endif %}
+        </nav>
+    </header>
+
+    <!-- Contenedor principal de la página -->
+    <main>
+        <!-- Bloque de Jinja2 donde las plantillas hijas (que hereden de esta base) insertarán su contenido específico -->
+        {% block contenido %}
+        {% endblock %}
+    </main>
+
+</body>
+</html>

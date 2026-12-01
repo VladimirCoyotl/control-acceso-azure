@@ -1,0 +1,11 @@
+{# Vista solicitudes: los datos y permisos provienen de Flask; HTML no sustituye la autorización del servidor. #}
+{% extends 'base.html' %}
+{% block contenido %}
+<h1>Simulador de autorización</h1>
+<p>Prueba con tu identidad actual y hora del servidor. La confianza es hipotética; no concede acceso ni modifica recursos. El resultado se registra como simulación.</p>
+<form method="post" class="formulario-usuario"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Recurso</label><select name="recurso_id" required>{% for r in recursos %}<option value="{{ r.id }}">{{ r.nombre }}</option>{% endfor %}</select>
+<label>Operación</label><select name="operacion"><option>consultar</option><option>editar</option><option>administrar</option></select>
+<label>Confianza simulada</label><select name="confianza"><option value="no">No confiable</option><option value="si">Confiable</option></select><button>Evaluar</button></form>
+{% if decision %}<section class="resultado {{ 'permitido' if decision.permitido else 'denegado' }}"><h2 style="color:{{ '#166534' if decision.permitido else '#b91c1c' }}">{{ decision.decision }} (simulación)</h2><p>{{ decision.regla }} — {{ decision.motivo }}</p></section>{% endif %}
+{% endblock %}

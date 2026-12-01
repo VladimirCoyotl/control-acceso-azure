@@ -1,0 +1,30 @@
+{# Vista permisos: los datos y permisos provienen de Flask; HTML no sustituye la autorización del servidor. #}
+<!-- Hereda la estructura general (encabezado, navegación, estilos y contenedor principal) desde base.html -->
+{% extends 'base.html' %}
+
+<!-- Define el título de la pestaña del navegador para la vista de permisos por rol -->
+{% block titulo %}Permisos por rol{% endblock %}
+
+<!-- Inserta el contenido específico de esta página dentro del bloque "contenido" de base.html -->
+{% block contenido %}
+
+<!-- Título principal de la sección -->
+<h1>Permisos por rol</h1>
+
+<!-- Recorre el diccionario "roles", donde cada clave es el nombre del rol y su valor es la lista de permisos asignados -->
+{% for rol, permisos in roles.items() %}
+
+<!-- Muestra el nombre del rol como subtítulo -->
+<h2>{{ rol }}</h2>
+
+<!-- Lista desordenada con los permisos asociados al rol actual -->
+<ul>
+    <!-- Recorre cada permiso dentro de la lista correspondiente a ese rol -->
+    {% for permiso in permisos %}
+        <li>{{ permiso }}</li>
+    {% endfor %}
+</ul>
+
+{% endfor %}
+
+{% endblock %}

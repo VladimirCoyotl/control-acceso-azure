@@ -1,0 +1,55 @@
+{# Vista login: los datos y permisos provienen de Flask; HTML no sustituye la autorización del servidor. #}
+<!-- Declara el documento como HTML5 -->
+<!DOCTYPE html>
+<!-- Etiqueta raíz del documento en idioma español -->
+<html lang="es">
+
+<!-- Cabecera del documento: metadatos y título de la pestaña -->
+<head>
+    <!-- Codificación de caracteres UTF-8 para soportar tildes, la ñ y símbolos -->
+    <meta charset="UTF-8">
+    <!-- Diseño adaptable (responsive) para pantallas móviles y de escritorio -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Título de la pestaña del navegador para la vista de login -->
+    <title>Inicio de sesión</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<!-- Cuerpo del documento: elementos visibles para el usuario -->
+<body class="login">
+
+    <!-- Encabezado principal de la pantalla de autenticación -->
+    <h1>Inicio de sesión</h1>
+
+    <!-- Mensaje introductorio al sistema -->
+    <p>Bienvenido al sistema de control de acceso.</p>
+
+    <!-- Muestra un mensaje de error accesible si la autenticación falla en el servidor -->
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+
+    <!-- Formulario de inicio de sesión enviado mediante POST a la ruta actual -->
+    <form method="POST" class="formulario-usuario">
+
+        <!-- Token oculto para proteger el envío del formulario contra ataques CSRF -->
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <!-- Campo para el correo electrónico del usuario -->
+        <label for="correo">Correo electrónico:</label>
+        <input type="email" id="correo" name="correo" required>
+
+        <!-- Saltos de línea para separar visualmente los campos (recomendable reemplazar por CSS en producción) -->
+        <br><br>
+
+        <!-- Campo para la contraseña del usuario (oculta los caracteres al escribir) -->
+        <label for="contrasena">Contraseña:</label>
+        <input type="password" id="contrasena" name="contrasena" required>
+
+        <br><br>
+
+        <!-- Botón para enviar las credenciales y autenticar al usuario -->
+        <button type="submit">Iniciar sesión</button>
+
+    </form>
+
+</body>
+</html>

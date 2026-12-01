@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block contenido %}
+<h1>Seguridad de mi cuenta</h1>
+<!-- El estado procede de SQLite, no de una preferencia del navegador. -->
+<p>Proveedor: autenticación local CAS.</p>
+{% if habilitado %}<p>MFA TOTP activo. Se requiere un código en cada nuevo inicio de sesión.</p>{% else %}<p>MFA no configurado. Activa un segundo factor para proteger esta cuenta de prueba.</p><a href="{{ url_for('configurar_mfa') }}">Configurar MFA</a>{% endif %}
+{% endblock %}

@@ -1,0 +1,80 @@
+{# Vista nuevo usuario: los datos y permisos provienen de Flask; HTML no sustituye la autorización del servidor. #}
+<!-- Hereda la estructura general (encabezado, navegación, estilos y contenedor principal) desde base.html -->
+{% extends "base.html" %}
+
+<!-- Define el título de la pestaña del navegador para esta vista -->
+{% block titulo %}Nuevo usuario - Control de Acceso{% endblock %}
+
+<!-- Inserta el contenido específico de esta página dentro del bloque "contenido" de base.html -->
+{% block contenido %}
+
+    <!-- Encabezado principal del formulario de registro -->
+    <h1>Registrar nuevo usuario</h1>
+
+    <!-- Instrucción breve para el usuario que completa el registro -->
+    <p>
+        Completa el siguiente formulario para
+        registrar un usuario en la plataforma.
+    </p>
+
+    <!-- Formulario de creación de usuario: envía los datos mediante POST a la ruta 'nuevo_usuario' -->
+    <form action="{{ url_for('nuevo_usuario') }}" method="POST" class="formulario-usuario">
+        <!-- Token oculto para proteger el envío del formulario contra ataques CSRF -->
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <!-- Muestra un mensaje de error accesible si la validación o el registro fallan en el servidor -->
+        {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+
+        <!-- Campo obligatorio para establecer la contraseña inicial del usuario -->
+        <label for="contrasena">Contraseña inicial:</label>
+        <!-- Exige entre 12 y 256 caracteres y sugiere no autocompletar con credenciales existentes -->
+        <input type="password" id="contrasena" name="contrasena" minlength="12" maxlength="256" autocomplete="new-password" required>
+
+        <!-- Nombre completo del nuevo usuario (nota: actualmente no tiene atributo 'required' en el HTML) -->
+        <label for="nombre">Nombre completo:</label>
+        <input type="text" id="nombre" name="nombre">
+
+        <!-- Correo electrónico del nuevo usuario (nota: actualmente no tiene atributo 'required' en el HTML) -->
+        <label for="correo">Correo electrónico:</label>
+        <input type="email" id="correo" name="correo">
+
+        <!-- Selector para asignar el rol inicial del usuario dentro del sistema -->
+        <label for="rol">Rol:</label>
+        <select id="rol" name="rol">
+            <option value="Administrador">Administrador</option>
+            <option value="Profesor">Profesor</option>
+            <option value="Técnico">Técnico</option>
+            <option value="Estudiante">Estudiante</option>
+            <option value="Auditor">Auditor</option>
+        </select>
+
+        <!-- Departamento asignado al usuario con ejemplo de guía y validación obligatoria -->
+        <label for="departamento">Departamento:</label>
+        <input
+            type="text"
+            id="departamento"
+            name="departamento"
+            placeholder="Ej. Ingeniería"
+            required
+        >
+
+        <!-- Selector para definir si la cuenta inicia activa o inactiva -->
+        <label for="estado">Estado:</label>
+        <select id="estado" name="estado">
+            <option value="Activo">Activo</option>
+            <option value="Inactivo">Inactivo</option>
+        </select>
+
+        <!-- Botón para enviar los datos y crear el usuario en el sistema -->
+        <!-- Horario local obligatorio; el servidor también valida el intervalo. -->
+        <label for="horario_inicio">Horario de inicio:</label>
+        <input type="time" id="horario_inicio" name="horario_inicio" required value="">
+        <label for="horario_fin">Horario de fin:</label>
+        <input type="time" id="horario_fin" name="horario_fin" required value="">
+        <button type="submit" class="btn-guardar">
+            Guardar usuario
+        </button>
+
+    </form>
+
+{% endblock %}

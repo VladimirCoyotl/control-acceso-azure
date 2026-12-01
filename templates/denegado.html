@@ -1,0 +1,16 @@
+{# Vista denegado: los datos y permisos provienen de Flask; HTML no sustituye la autorización del servidor. #}
+{% extends 'base.html' %}
+{% block titulo %}Acceso denegado · CAS{% endblock %}
+{% block contenido %}
+{# La página explica la decisión del servidor; no modifica permisos. #}
+<section class="resultado denegado" role="alert">
+<span class="estado-inactivo">DENEGADO · HTTP 403</span>
+<h1>Acceso denegado</h1><h2>{{ detalle.get('modelo', 'Control de acceso') }}</h2>
+<p>{{ motivo }}</p>
+{% if usuario_actual %}<p><strong>Tu rol:</strong> {{ usuario_actual.rol }}</p>{% endif %}
+{% if detalle.get('roles') %}<p><strong>Roles autorizados:</strong> {{ detalle.roles | join(', ') }}</p>{% endif %}
+{% if detalle.get('permisos') %}<p><strong>Permisos requeridos:</strong> {{ detalle.permisos | join(', ') }}</p>{% endif %}
+{% if detalle.get('horario') and usuario_actual %}<p>Hora del servidor: {{ hora_local }} · Horario autorizado: {{ usuario_actual.horario_inicio }}–{{ usuario_actual.horario_fin }}</p>{% endif %}
+{% if detalle.get('decision') %}<p>Regla: {{ detalle.decision.regla }} · {{ detalle.decision.fecha_hora }} (UTC)</p>{% endif %}
+<a class="btn-nuevo" href="{{ url_for('login') }}">Volver al inicio de sesión</a>
+</section>{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block contenido %}
+<h1>Configurar segundo factor</h1>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form method="post" class="formulario-usuario">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% if secreto %}
+<!-- La clave solo se presenta durante el desafío de alta. No capturarla ni compartirla. -->
+<p>En tu aplicación autenticadora agrega una cuenta manual de tipo basado en tiempo (TOTP), seis dígitos, 30 segundos, SHA-1.</p>
+<p>Clave de configuración: <code>{{ secreto }}</code></p>
+<p>No compartas ni captures esta clave.</p>
+<input type="hidden" name="accion" value="confirmar">
+<label for="codigo">Código de confirmación</label><input id="codigo" name="codigo" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code">
+<button>Activar MFA</button>
+{% else %}
+<input type="hidden" name="accion" value="iniciar">
+<label for="contrasena">Confirma tu contraseña</label><input id="contrasena" name="contrasena" type="password" required autocomplete="current-password">
+<button>Iniciar configuración</button>
+{% endif %}
+</form>
+{% endblock %}

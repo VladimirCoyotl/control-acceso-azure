@@ -1,0 +1,13 @@
+{# Vista index: los datos y permisos provienen de Flask; HTML no sustituye la autorización del servidor. #}
+{% extends 'base.html' %}
+{% block titulo %}Panel · CAS{% endblock %}
+{% block contenido %}
+{# Mostrar accesos disponibles sin inventar estadísticas de auditoría. #}
+<h1>Panel de control</h1><p>Bienvenido, {{ usuario_actual.nombre }}. Consulta los módulos disponibles para tu identidad.</p>
+<div class="tarjetas">
+{% for titulo, ruta, texto in [('Red','red_panel','Segmentación VLAN y ACL.'),('Dispositivos IoT','dispositivos','Control simulado de dispositivos.'),('Recursos','recursos','Consulta el catálogo y evalúa operaciones.'),('Políticas','politicas','Revisa las reglas RBAC, ABAC y ReBAC.'),('Solicitudes','solicitudes','Simula decisiones sin conceder acceso real.'),('Permisos','permisos','Consulta los permisos de cada rol.')] %}
+<a class="tarjeta" href="{{ url_for(ruta) }}"><h3>{{ titulo }}</h3><span>{{ texto }}</span></a>
+{% endfor %}
+{% if tiene_permiso(usuario_actual.rol,'consultar_usuarios') %}<a class="tarjeta" href="{{ url_for('usuarios') }}"><h3>Usuarios</h3>Consultar identidades</a>{% endif %}
+{% if usuario_actual.rol == 'Administrador' %}<a class="tarjeta" href="{{ url_for('relaciones') }}"><h3>Relaciones</h3>Gestionar responsables</a>{% endif %}
+{% if tiene_permiso(usuario_actual.rol,'consultar_auditoria') %}<a class="tarjeta" href="{{ url_for('auditoria_panel') }}"><h3>Auditoría</h3>Historial y estadísticas de seguridad</a>{% endif %}</div>{% endblock %}

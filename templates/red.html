@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block titulo %}Red · CAS{% endblock %}{% block contenido %}
+<h1>Infraestructura de red</h1><p>Topología lógica simulada. No modifica la red física.</p>
+<div class="red-router">Router lógico · Motor ACL</div><div class="red-topologia">
+{% for v in vlans %}<section class="red-vlan"><h3>VLAN {{ v.id }} · {{ v.nombre }}</h3><p>{{ v.subred }} · {{ 'Activa' if v.estado else 'Inactiva' }}</p>{% for e in equipos if e.vlan_id==v.id %}<div class="red-equipo"><strong>{{ e.nombre }}</strong><br>{{ e.direccion_ip }}</div>{% endfor %}</section>{% endfor %}</div>
+{% if tiene_permiso(usuario_actual.rol,'consultar_acl') %}<p><a href="{{ url_for('red_acl') }}">Consultar reglas ACL</a></p>{% endif %}
+{% if tiene_permiso(usuario_actual.rol,'simular_red') %}<p><a href="{{ url_for('red_simular') }}">Simular comunicación</a></p>{% endif %}
+{% endblock %}

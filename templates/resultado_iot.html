@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block contenido %}
+<h1>Resultado de operación IoT</h1>
+<section class="resultado {{ 'permitido' if decision.permitido else 'denegado' }}">
+<h2>{{ decision.decision }}</h2><p>Operación: {{ operacion }}</p><p>Política: {{ decision.regla }}</p><p>{{ decision.motivo }}</p><p>Evento almacenado. Simulación sin equipos físicos.</p></section>
+<a href="{{ url_for('dispositivos') }}">Volver a dispositivos</a>
+{% endblock %}

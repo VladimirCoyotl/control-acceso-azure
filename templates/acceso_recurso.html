@@ -1,0 +1,74 @@
+{# Vista acceso recurso: los datos y permisos provienen de Flask; HTML no sustituye la autorización del servidor. #}
+
+{% extends "base.html" %}
+
+{% block titulo %}
+Acceso autorizado
+{% endblock %}
+
+{% block contenido %}
+
+<section class="resultado permitido"><span class="estado-activo">PERMITIDO</span><h1>Acceso autorizado</h1></section>
+
+<h2>Resultado de autorizacion</h2>
+
+<table>
+    <tbody>
+        <tr>
+            <th>Usuario</th>
+            <td>{{ usuario_actual.nombre }}</td>
+        </tr>
+
+        <tr>
+            <th>Rol</th>
+            <td>{{ usuario_actual.rol }}</td>
+        </tr>
+
+        <tr>
+            <th>Recurso</th>
+            <td>{{ recurso.nombre }}</td>
+        </tr>
+
+        <tr>
+            <th>Operacion</th>
+            <td>{{ operacion | capitalize }}</td>
+        </tr>
+
+        <tr>
+            <th>Decision</th>
+            <td>{{ decision.decision }}</td>
+        </tr>
+
+        <tr>
+            <th>Politica aplicada</th>
+            <td>{{ decision.regla }}</td>
+        </tr>
+
+        <tr>
+            <th>Motivo</th>
+            <td>{{ decision.motivo }}</td>
+        </tr>
+
+        <tr>
+            <th>Fecha y hora (UTC)</th>
+            <td>{{ decision.fecha_hora }}</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Informacion del recurso</h2>
+
+<p>{{ recurso.descripcion }}</p>
+
+<p>Departamento: {{ recurso.departamento }}</p>
+
+<p>
+    Este recurso forma parte del entorno de simulacion.
+    No se realizan modificaciones sobre sistemas reales.
+</p>
+
+<a href="{{ url_for('recursos') }}">
+    Volver al catalogo de recursos
+</a>
+
+{% endblock %}

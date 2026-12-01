@@ -1,0 +1,37 @@
+
+# Entornos virtuales
+.venv/
+venv/
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Bases de datos y respaldos
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Variables de entorno y credenciales
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+
+# Archivos comprimidos y registros
+*.zip
+*.log
+
+# Archivos de texto, excepto dependencias
+*.txt
+!requirements.txt
+
+# Documentacion, excepto README principal
+*.md
+!/README.md
+
+# Configuracion local del editor
+.vscode/

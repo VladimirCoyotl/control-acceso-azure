@@ -1,0 +1,13 @@
+{# Vista relaciones: los datos y permisos provienen de Flask; HTML no sustituye la autorización del servidor. #}
+{% extends 'base.html' %}
+{% block contenido %}
+<h1>Relaciones ReBAC</h1>
+<p>Asigna profesores responsables del material académico.</p>
+<form method="post" class="formulario-usuario">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Profesor</label><select name="usuario_id" required>{% for u in profesores %}<option value="{{ u.id }}">{{ u.nombre }}</option>{% endfor %}</select>
+<label>Recurso</label><select name="recurso_id" required>{% for r in recursos %}<option value="{{ r.id }}">{{ r.nombre }}</option>{% endfor %}</select>
+<button name="accion" value="agregar">Asignar</button></form>
+<table><tr><th>Profesor</th><th>Recurso</th><th>Relación</th><th>Acción</th></tr>
+{% for r in relaciones %}<tr><td>{{ r.nombre_usuario }}</td><td>{{ r.nombre_recurso }}</td><td>{{ r.tipo_relacion }}</td><td><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="usuario_id" value="{{ r.usuario_id }}"><input type="hidden" name="recurso_id" value="{{ r.recurso_id }}"><button name="accion" value="eliminar">Revocar</button></form></td></tr>{% endfor %}</table>
+{% endblock %}

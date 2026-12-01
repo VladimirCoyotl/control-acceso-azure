@@ -1,0 +1,85 @@
+{# Vista usuarios: los datos y permisos provienen de Flask; HTML no sustituye la autorización del servidor. #}
+<!-- Hereda la estructura base (encabezado, navegación, estilos y contenedor principal) desde base.html -->
+{% extends "base.html" %}
+
+<!-- Define el título de la pestaña del navegador para la administración de usuarios -->
+{% block titulo %}Usuarios - Control de Acceso{% endblock %}
+
+<!-- Inserta el contenido específico de esta vista dentro del bloque "contenido" de base.html -->
+{% block contenido %}
+
+<h1>Administración de usuarios</h1>
+
+<p>
+    En esta sección podremos registrar,
+    consultar y administrar los usuarios
+    de nuestra plataforma.
+</p>
+
+<!-- Sección principal para listar y gestionar usuarios registrados -->
+<section class="usuarios">
+
+    <h2>Usuarios registrados</h2>
+
+    <!-- Tabla que muestra el listado de cuentas existentes -->
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Correo electrónico</th>
+                <th>Rol</th>
+                <th>Departamento</th><th>Horario</th>
+                <th>Fecha de registro</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <!-- Recorre la lista "usuarios" enviada desde la ruta (obtenida de SQLite) -->
+            {% for usuario in usuarios %}
+
+            <tr>
+                <!-- Identificador único del usuario en la base de datos -->
+                <td>{{ usuario.id }}</td>
+                <td>{{ usuario.nombre }}</td>
+                <td>{{ usuario.correo }}</td>
+                <td>{{ usuario.rol }}</td>
+                <td>{{ usuario.departamento }}</td><td>{{ usuario.horario_inicio or "Sin horario" }} – {{ usuario.horario_fin or "" }}</td>
+                <!-- Fecha en que se registró el usuario -->
+                <td>{{ usuario.fecha_registro }}</td>
+
+                <!-- Aplica una clase CSS distinta según si el usuario está "Activo" o no -->
+                <td>
+                    {% if usuario.estado == "Activo" %}
+                        <span class="estado-activo">
+                            {{ usuario.estado }}
+                        </span>
+                    {% else %}
+                        <span class="estado-inactivo">
+                            {{ usuario.estado }}
+                        </span>
+                    {% endif %}
+                </td>
+
+                <!-- Muestra el enlace para editar solo a los "Administrador"; al resto le indica que es de solo consulta -->
+                <td>
+                    {% if usuario_actual.rol == "Administrador" and usuario.estado != "Eliminado" %}<a href="{{ url_for('editar_usuario', id_usuario=usuario.id) }}">
+                        Editar
+                    </a>{% if usuario.id != usuario_actual.id %}<form method="post" action="{{ url_for('eliminar_usuario_ruta',id_usuario=usuario.id) }}" onsubmit="return confirm('¿Eliminar lógicamente esta cuenta?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Eliminar</button></form>{% endif %}{% else %}Solo consulta{% endif %}
+                </td>
+            </tr>
+
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Muestra el botón para crear un nuevo usuario únicamente si el usuario actual es "Administrador" -->
+    {% if usuario_actual.rol == "Administrador" %}<a href="{{ url_for('nuevo_usuario') }}" class="btn-nuevo">
+        + Nuevo usuario
+    </a>{% endif %}
+
+</section>
+
+{% endblock %}

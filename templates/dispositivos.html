@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block titulo %}Dispositivos IoT · CAS{% endblock %}
+{% block contenido %}
+<h1>Dispositivos IoT</h1><p>Laboratorio virtual. Ninguna operación controla equipos físicos. Las solicitudes se evalúan en el servidor y se registran internamente.</p>
+<div class="iot-grid">
+{% for d in dispositivos %}
+<section class="iot-card">
+<h2>{{ d.nombre }}</h2><p>{{ d.codigo }} · {{ d.tipo }} · {{ d.ubicacion }}</p>
+<p><strong class="iot-status {{ 'iot-ok' if d.estado=='Habilitado' else 'iot-no' }}">{{ d.estado }}</strong> <strong>{{ d.estado_operativo }}</strong></p>
+<p>Nivel: {{ d.nivel_acceso }} · {{ 'Confiable' if d.confiable else 'No confiable' }}</p>
+<p>Permisos asociados: {{ d.permisos|join(', ') or 'Ninguno' }}</p>
+{# Se muestran las operaciones para permitir pruebas negativas; el servidor decide. #}
+<form method="post" action="{{ url_for('operar_iot', dispositivo_id=d.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Operación de usuario</label>
+<select name="operacion">{% for op in operaciones[d.tipo] %}<option>{{ op }}</option>{% endfor %}</select><button>Solicitar</button></form>
+{% if tiene_permiso(usuario_actual.rol,'simular_iot') %}
+<form method="post" action="{{ url_for('operar_iot', dispositivo_id=d.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="origen" value="dispositivo">
+<label>Solicitud del dispositivo simulado</label><select name="operacion"><option>reportar</option><option>administrar</option></select><button>Simular</button></form>
+{% endif %}
+{% if tiene_permiso(usuario_actual.rol,'configurar_iot') %}
+<details><summary>Configurar dispositivo y permisos</summary>
+<form method="post" action="{{ url_for('configurar_iot', dispositivo_id=d.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Estado</label><select name="estado">{% for v in ['Habilitado','Deshabilitado'] %}<option {{ 'selected' if d.estado==v }}>{{ v }}</option>{% endfor %}</select>
+<label>Nivel de acceso</label><select name="nivel_acceso">{% for v in ['Publico','Interno','Restringido'] %}<option {{ 'selected' if d.nivel_acceso==v }}>{{ v }}</option>{% endfor %}</select>
+<label><input type="checkbox" name="confiable" value="1" {{ 'checked' if d.confiable }}> Confiable</label>
+<fieldset><legend>Permisos del dispositivo</legend>{% for op in operaciones[d.tipo] %}<label><input type="checkbox" name="permisos" value="{{ op }}" {{ 'checked' if op in d.permisos }}> {{ op }}</label>{% endfor %}</fieldset>
+<fieldset><legend>Técnicos responsables</legend>{% for u in tecnicos %}<label><input type="checkbox" name="responsables" value="{{ u.id }}" {{ 'checked' if u.id in d.responsables }}> {{ u.nombre }}</label>{% endfor %}</fieldset><button>Guardar configuración</button></form></details>
+{% endif %}
+</section>
+{% endfor %}
+</div>
+{% endblock %}

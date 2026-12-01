@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block contenido %}
+<h1>Verificación en dos pasos</h1>
+<p>Contraseña validada. Todavía no tienes acceso al sistema.</p>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<!-- El código se verifica exclusivamente en el servidor. -->
+<form method="post" class="formulario-usuario">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="codigo">Código de tu autenticador</label><input id="codigo" name="codigo" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code">
+<button>Verificar identidad</button>
+</form>
+<form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Cancelar</button></form>
+{% endblock %}

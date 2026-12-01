@@ -1,0 +1,80 @@
+{# Vista editar usuario: los datos y permisos provienen de Flask; HTML no sustituye la autorización del servidor. #}
+<!-- Hereda la estructura base (encabezado, navegación, estilos y contenedor principal) desde base.html -->
+{% extends "base.html" %}
+
+<!-- Define el título de la pestaña del navegador para esta vista -->
+{% block titulo %}Editar usuario{% endblock %}
+
+<!-- Inserta el contenido específico de esta página dentro del bloque "contenido" de base.html -->
+{% block contenido %}
+
+<h2>Editar usuario</h2>
+
+<p>Modifica los datos del usuario seleccionado.</p>
+
+<!-- Formulario de edición: envía los datos modificados mediante POST a la ruta actual -->
+<form method="POST" class="formulario-usuario">
+    <!-- Token oculto para proteger el envío del formulario contra ataques CSRF -->
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <!-- Muestra un mensaje de error accesible para lectores de pantalla si el backend envía "error" -->
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+
+    <!-- Campo opcional para actualizar la contraseña; si se deja vacío, el backend debería conservar la actual -->
+    <label for="contrasena">Contraseña nueva (opcional):</label>
+    <!-- Exige entre 12 y 256 caracteres cuando se ingresa y sugiere al navegador no autocompletar con la contraseña actual -->
+    <input type="password" id="contrasena" name="contrasena" minlength="12" maxlength="256" autocomplete="new-password">
+
+    <!-- Nombre completo: precargado con el valor actual del usuario y obligatorio -->
+    <label for="nombre">Nombre completo:</label>
+    <input type="text" id="nombre" name="nombre"
+           value="{{ usuario.nombre }}" required>
+
+    <!-- Correo electrónico: valida formato de correo en el navegador, precargado y obligatorio -->
+    <label for="correo">Correo electrónico:</label>
+    <input type="email" id="correo" name="correo"
+           value="{{ usuario.correo }}" required>
+
+    <!-- Rol del usuario: selector con los roles permitidos en el sistema -->
+    <label for="rol">Rol:</label>
+    <select id="rol" name="rol">
+        <!-- Recorre la lista de roles disponibles y marca como seleccionada la opción que coincide con usuario.rol -->
+        {% for rol in ["Administrador", "Profesor", "Técnico", "Estudiante", "Auditor"] %}
+        <option value="{{ rol }}"
+                {% if usuario.rol == rol %}selected{% endif %}>
+            {{ rol }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <!-- Departamento asignado: precargado con el departamento actual y obligatorio -->
+    <label for="departamento">Departamento:</label>
+    <input type="text" id="departamento" name="departamento"
+           value="{{ usuario.departamento }}" required>
+
+    <!-- Estado de la cuenta: permite activar o desactivar al usuario y preselecciona su estado actual -->
+    <label for="estado">Estado:</label>
+    <select id="estado" name="estado">
+        <option value="Activo"
+                {% if usuario.estado == "Activo" %}selected{% endif %}>
+            Activo
+        </option>
+        <option value="Inactivo"
+                {% if usuario.estado == "Inactivo" %}selected{% endif %}>
+            Inactivo
+        </option>
+    </select>
+
+    <!-- Botón de envío para guardar los cambios en el servidor -->
+    <!-- Horario local obligatorio; el servidor también valida el intervalo. -->
+        <label for="horario_inicio">Horario de inicio:</label>
+        <input type="time" id="horario_inicio" name="horario_inicio" required value="{{ usuario.horario_inicio or "" }}">
+        <label for="horario_fin">Horario de fin:</label>
+        <input type="time" id="horario_fin" name="horario_fin" required value="{{ usuario.horario_fin or "" }}">
+        <button type="submit" class="btn-guardar">
+        Guardar cambios
+    </button>
+
+</form>
+
+{% endblock %}

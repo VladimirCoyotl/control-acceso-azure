@@ -1,0 +1,70 @@
+{# Vista recursos: los datos y permisos provienen de Flask; HTML no sustituye la autorización del servidor. #}
+
+{% extends "base.html" %}
+
+{% block titulo %}
+Catalogo de recursos
+{% endblock %}
+
+{% block contenido %}
+
+<h1>Catalogo de recursos</h1>
+
+<p>
+    Selecciona un recurso y una operacion.
+    El motor evaluara si tienes autorizacion para acceder.
+</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Recurso</th>
+            <th>Descripcion</th>
+            <th>Departamento</th>
+            <th>Estado</th><th>Clasificación</th>
+            <th>Operaciones</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for recurso in recursos %}
+        <tr>
+            <td>{{ recurso.id }}</td>
+            <td>{{ recurso.nombre }}</td>
+            <td>{{ recurso.descripcion }}</td>
+            <td>{{ recurso.departamento }}</td>
+            <td>{{ recurso.estado }}</td><td><span class="clasificacion {{ recurso.clasificacion }}">{{ recurso.clasificacion }}</span>
+            {% if usuario_actual.rol == 'Administrador' %}
+            <form method="post" action="{{ url_for('clasificar_recurso', recurso_id=recurso.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <select name="clasificacion">{% for c in ['Publico','Interno','Restringido'] %}<option {% if c == recurso.clasificacion %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+            <button>Guardar</button></form>{% endif %}</td>
+
+            <td>
+                {% for clave, regla in reglas.items() %}
+
+                    {% if clave[0] == recurso.nombre %}
+
+                        <a href="{{ url_for(
+                            'acceder_recurso',
+                            recurso_id=recurso.id,
+                            operacion=clave[1]
+                        ) }}">
+                            {{ clave[1] | capitalize }} · {{ "Rol compatible" if usuario_actual.rol in regla.roles else "Rol no autorizado" }}
+                        </a>
+
+                    {% endif %}
+
+                {% endfor %}
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7">No hay recursos registrados.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

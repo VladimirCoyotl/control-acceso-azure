@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block contenido %}<h1>Evento {{ evento.fuente }} #{{ evento.id }}</h1><a href="{{ url_for('auditoria_eventos') }}">Volver al historial</a><section><table>{% for k,v in evento.items() %}<tr><th>{{ k }}</th><td>{{ v if v is not none else 'No registrado' }}</td></tr>{% endfor %}</table></section>{% endblock %}
